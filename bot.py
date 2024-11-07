@@ -38,9 +38,10 @@ def add_prefix_and_shorten(text):
             text = text.replace(url, f'https://c.lazada.vn/t/c.Ywv1?url={url}&sub_aff_id=246331340')
         
         # Rút gọn liên kết với TinyURL
-        shortened_url = shorten_url(url)
-        if shortened_url:
-            text = text.replace(url, shortened_url)
+        if is_shopee_or_lazada(url):
+            shortened_url = shorten_url(url)
+            if shortened_url:
+                text = text.replace(url, shortened_url)
     
     return text
 
