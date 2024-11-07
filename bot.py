@@ -12,26 +12,35 @@ TINYURL_API_KEY = os.getenv("TINYURL_API_KEY")
 # Khởi tạo bot
 client = TelegramClient('bot', API_ID, API_HASH).start(bot_token=BOT_TOKEN)
 
+# Hàm kiểm tra liên kết có phải của Shopee hoặc Lazada không
+def is_shopee_or_lazada(url):
+    return 'shopee.vn' in url or 'lazada.vn' in url
+
 # Hàm thêm tiền tố và rút gọn liên kết
 def add_prefix_and_shorten(text):
-    # Thêm tiền tố cho liên kết Shopee
-    text = re.sub(r'https://(s\.shopee\.vn|shope\.ee)/[^\s]+', 
-                  lambda match: f'https://shope.ee/an_redir?origin_link={match.group(0)}&affiliate_id=17305270177&sub_id=0', 
-                  text)
-    
-    # Thêm tiền tố cho liên kết Lazada
-    text = re.sub(r'https://(s\.lazada\.vn|lazada\.vn)/[^\s]+', 
-                  lambda match: f'https://c.lazada.vn/t/c.Ywv1?url={match.group(0)}&sub_aff_id=246331340', 
-                  text)
-    
-    # Rút gọn chỉ các liên kết Shopee và Lazada
+    # Lấy tất cả các URL trong tin nhắn
     urls = re.findall(r'https?://[^\s]+', text)
+    
+    # Kiểm tra xem tất cả các link có phải là Shopee hoặc Lazada không
     for url in urls:
-        # Kiểm tra nếu URL là của Shopee hoặc Lazada
-        if 'shopee.vn' in url or 'lazada.vn' in url:
-            shortened_url = shorten_url(url)
-            if shortened_url:
-                text = text.replace(url, shortened_url)
+        if not is_shopee_or_lazada(url):
+            # Nếu phát hiện có link không phải Shopee hoặc Lazada, bỏ qua tin nhắn
+            return text
+    
+    # Nếu tất cả liên kết đều hợp lệ, thêm tiền tố và rút gọn các liên kết Shopee và Lazada
+    for url in urls:
+        # Thêm tiền tố cho liên kết Shopee
+        if 'shopee.vn' in url:
+            text = text.replace(url, f'https://shope.ee/an_redir?origin_link={url}&affiliate_id=17305270177&sub_id=0')
+        
+        # Thêm tiền tố cho liên kết Lazada
+        elif 'lazada.vn' in url:
+            text = text.replace(url, f'https://c.lazada.vn/t/c.Ywv1?url={url}&sub_aff_id=246331340')
+        
+        # Rút gọn liên kết với TinyURL
+        shortened_url = shorten_url(url)
+        if shortened_url:
+            text = text.replace(url, shortened_url)
     
     return text
 
