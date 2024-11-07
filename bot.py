@@ -27,7 +27,7 @@ def add_prefix_and_shorten(text):
             # Nếu phát hiện có link không phải Shopee hoặc Lazada, bỏ qua tin nhắn
             return text
     
-    # Nếu tất cả liên kết đều hợp lệ, thêm tiền tố và rút gọn các liên kết Shopee và Lazada
+    # Nếu tất cả liên kết đều hợp lệ (Shopee hoặc Lazada), thêm tiền tố và rút gọn liên kết
     for url in urls:
         # Thêm tiền tố cho liên kết Shopee
         if 'shopee.vn' in url:
@@ -64,6 +64,8 @@ def shorten_url(url):
 async def handler(event):
     input_text = event.message.message
     modified_text = add_prefix_and_shorten(input_text)
-    await event.reply(modified_text)
+    # Nếu có sự thay đổi, trả lời với nội dung đã được sửa, nếu không trả lại tin nhắn ban đầu
+    if modified_text != input_text:
+        await event.reply(modified_text)
 
 client.run_until_disconnected()
