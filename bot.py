@@ -24,12 +24,14 @@ def add_prefix_and_shorten(text):
                   lambda match: f'https://c.lazada.vn/t/c.Ywv1?url={match.group(0)}&sub_aff_id=246331340', 
                   text)
     
-    # Rút gọn liên kết với TinyURL
+    # Rút gọn chỉ các liên kết Shopee và Lazada
     urls = re.findall(r'https?://[^\s]+', text)
     for url in urls:
-        shortened_url = shorten_url(url)
-        if shortened_url:
-            text = text.replace(url, shortened_url)
+        # Kiểm tra nếu URL là của Shopee hoặc Lazada
+        if 'shopee.vn' in url or 'lazada.vn' in url:
+            shortened_url = shorten_url(url)
+            if shortened_url:
+                text = text.replace(url, shortened_url)
     
     return text
 
