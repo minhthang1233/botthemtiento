@@ -14,6 +14,14 @@ client = TelegramClient('bot', API_ID, API_HASH).start(bot_token=BOT_TOKEN)
 
 # Hàm thêm tiền tố và rút gọn liên kết
 def add_prefix_and_shorten(text):
+    # Tìm tất cả các URL trong văn bản
+    urls = re.findall(r'https?://[^\s]+', text)
+    
+    # Kiểm tra xem tất cả các liên kết có phải là của Shopee hoặc Lazada không
+    for url in urls:
+        if 'shopee.vn' not in url and 'lazada.vn' not in url:
+            return text  # Nếu có bất kỳ link nào không phải Shopee hoặc Lazada, bỏ qua và trả lại văn bản gốc
+    
     # Thêm tiền tố cho liên kết Shopee
     text = re.sub(r'https://(s\.shopee\.vn|shope\.ee)/[^\s]+', 
                   lambda match: f'https://shope.ee/an_redir?origin_link={match.group(0)}&affiliate_id=17305270177&sub_id=0', 
@@ -25,9 +33,7 @@ def add_prefix_and_shorten(text):
                   text)
     
     # Rút gọn chỉ các liên kết Shopee và Lazada
-    urls = re.findall(r'https?://[^\s]+', text)
     for url in urls:
-        # Kiểm tra nếu URL là của Shopee hoặc Lazada
         if 'shopee.vn' in url or 'lazada.vn' in url:
             shortened_url = shorten_url(url)
             if shortened_url:
