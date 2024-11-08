@@ -31,7 +31,7 @@ def add_prefix_and_shorten(text):
         if 'shopee.vn' in url or 'lazada.vn' in url:
             shortened_url = shorten_url(url)
             if shortened_url:
-                text = text.replace(url, shortened_url)
+                text = text.replace(url, shortened_url)  # Thay thế liên kết gốc bằng liên kết rút gọn
     
     return text
 
@@ -45,16 +45,25 @@ def shorten_url(url):
     }
     response = requests.post("https://api.tinyurl.com/create", json=data, headers=headers)
     if response.status_code == 200:
-        return response.json()['data']['tiny_url']
+        shortened_url = response.json().get('data', {}).get('tiny_url', None)
+        if shortened_url:
+            return shortened_url
+        else:
+            print("Error: Không nhận được link rút gọn từ TinyURL.")
     else:
-        print("Error shortening URL:", response.json())
-        return None
+        print(f"Error shortening URL: {response.status_code} - {response.text}")
+    return None
 
 # Xử lý tin nhắn
 @client.on(events.NewMessage)
 async def handler(event):
     input_text = event.message.message
     modified_text = add_prefix_and_shorten(input_text)
+    
+    # Gửi tin nhắn mới với liên kết đã thêm tiền tố và rút gọn
     await event.reply(modified_text)
+    
+    # Xóa tin nhắn gốc sau khi trả lời
+    await event.message.delete()
 
 client.run_until_disconnected()
