@@ -64,6 +64,6 @@ async def handler(event):
     await event.reply(modified_text)
     
     # Xóa tin nhắn gốc sau khi trả lời
-    await event.message.delete()
+    
 
 client.run_until_disconnected()
