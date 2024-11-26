@@ -1,0 +1,17 @@
+app = "telegram-url-modifier"
+kill_signal = "SIGINT"
+kill_timeout = 5
+processes = []
+
+[build]
+  builtin = "python"
+
+[env]
+  API_ID = ""
+  API_HASH = ""
+  BOT_TOKEN = ""
+  TINYURL_API_KEY = ""
+
+[experimental]
+  allowed_public_ports = []
+  auto_rollback = true
