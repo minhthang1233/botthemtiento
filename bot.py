@@ -58,53 +58,24 @@ def shorten_url(url):
 @client.on(events.NewMessage)
 async def handler(event):
     input_text = event.message.message
-    modified_text = add_prefix_and_shorten(input_text)
     
-    # Kiểm tra nếu tin nhắn có media (hình ảnh, video, tài liệu, v.v.)
-    if event.message.media:
-        # Gửi tin nhắn mới với media và liên kết đã chỉnh sửa
-        await client.send_file(
-            event.chat_id,
-            file=event.message.media,
-            caption=modified_text  # Đính kèm chú thích với liên kết đã sửa
-        )
-    else:
-        # Gửi tin nhắn văn bản nếu không có media
-        await event.reply(modified_text)
-    
-    # Xóa tin nhắn gốc sau khi xử lý
-    await event.message.delete()
-
-client.run_until_disconnected()
-def shorten_url(url):
-    headers = {
-        'Authorization': f'Bearer {TINYURL_API_KEY}',
-        'Content-Type': 'application/json'
-    }
-    data = {
-        "url": url
-    }
-    response = requests.post("https://api.tinyurl.com/create", json=data, headers=headers)
-    if response.status_code == 200:
-        shortened_url = response.json().get('data', {}).get('tiny_url', None)
-        if shortened_url:
-            return shortened_url
+    # Kiểm tra nếu tin nhắn có chứa liên kết
+    if re.search(r'https?://[^\s]+', input_text):
+        modified_text = add_prefix_and_shorten(input_text)
+        
+        # Kiểm tra nếu tin nhắn có media (hình ảnh, video, tài liệu, v.v.)
+        if event.message.media:
+            # Gửi tin nhắn mới với media và liên kết đã chỉnh sửa
+            await client.send_file(
+                event.chat_id,
+                file=event.message.media,
+                caption=modified_text  # Đính kèm chú thích với liên kết đã sửa
+            )
         else:
-            print("Error: Không nhận được link rút gọn từ TinyURL.")
-    else:
-        print(f"Error shortening URL: {response.status_code} - {response.text}")
-    return None
-
-# Xử lý tin nhắn
-@client.on(events.NewMessage)
-async def handler(event):
-    input_text = event.message.message
-    modified_text = add_prefix_and_shorten(input_text)
-    
-    # Gửi tin nhắn mới với liên kết đã thêm tiền tố và rút gọn
-    await event.reply(modified_text)
-    
-    # Xóa tin nhắn gốc sau khi trả lời
-    await event.message.delete()
+            # Gửi tin nhắn văn bản nếu không có media
+            await event.reply(modified_text)
+        
+        # Xóa tin nhắn gốc sau khi xử lý
+        await event.message.delete()
 
 client.run_until_disconnected()
