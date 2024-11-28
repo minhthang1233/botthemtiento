@@ -2,6 +2,7 @@ import os
 import re
 import requests
 from telethon import TelegramClient, events
+from telethon.tl.types import MessageMediaWebPage
 
 # Sử dụng các biến môi trường trên Heroku cho API_ID, API_HASH, BOT_TOKEN
 API_ID = int(os.getenv("API_ID"))
@@ -65,12 +66,17 @@ async def handler(event):
         
         # Kiểm tra nếu tin nhắn có media (hình ảnh, video, tài liệu, v.v.)
         if event.message.media:
-            # Gửi tin nhắn mới với media và liên kết đã chỉnh sửa
-            await client.send_file(
-                event.chat_id,
-                file=event.message.media,
-                caption=modified_text  # Đính kèm chú thích với liên kết đã sửa
-            )
+            # Kiểm tra loại media trước khi gửi
+            if isinstance(event.message.media, MessageMediaWebPage):
+                print("MessageMediaWebPage không thể gửi dưới dạng file.")
+                await event.reply(modified_text)  # Gửi lại dưới dạng văn bản
+            else:
+                # Gửi tin nhắn mới với media và liên kết đã chỉnh sửa
+                await client.send_file(
+                    event.chat_id,
+                    file=event.message.media,
+                    caption=modified_text  # Đính kèm chú thích với liên kết đã sửa
+                )
         else:
             # Gửi tin nhắn văn bản nếu không có media
             await event.reply(modified_text)
