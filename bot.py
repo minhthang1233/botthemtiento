@@ -13,10 +13,13 @@ TINYURL_API_KEY = os.getenv("TINYURL_API_KEY")
 # Khởi tạo bot
 client = TelegramClient('bot', API_ID, API_HASH).start(bot_token=BOT_TOKEN)
 
+# ID người dùng cần xóa tin nhắn (ví dụ: q682783)
+DISALLOWED_USER_ID = "q682783"
+
 # Hàm thêm tiền tố và rút gọn liên kết
 def add_prefix_and_shorten(text):
     # Thêm tiền tố cho liên kết Shopee
-    text = re.sub(r'https://(s\.shopee\.vn|shope\.ee)/[^\s]+', 
+    text = re.sub(r'https://(s\.shope\.vn|shope\.ee)/[^\s]+', 
                   lambda match: f'https://shope.ee/an_redir?origin_link={match.group(0)}&affiliate_id=17305270177&sub_id=0', 
                   text)
     
@@ -59,7 +62,15 @@ def shorten_url(url):
 @client.on(events.NewMessage)
 async def handler(event):
     input_text = event.message.message
-    
+    user_id = event.message.sender_id  # Lấy ID người gửi tin nhắn
+
+    # Kiểm tra nếu tin nhắn đến từ người dùng không mong muốn (ID = q682783)
+    if str(user_id) == DISALLOWED_USER_ID:
+        # Xóa tin nhắn đến từ người dùng này
+        await event.message.delete()
+        print(f"Đã xóa tin nhắn từ người dùng ID: {user_id}")
+        return  # Dừng xử lý thêm cho tin nhắn này
+
     # Kiểm tra nếu tin nhắn có chứa liên kết
     if re.search(r'https?://[^\s]+', input_text):
         modified_text = add_prefix_and_shorten(input_text)
