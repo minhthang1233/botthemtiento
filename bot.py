@@ -1,4 +1,4 @@
-import os
+sửa code sau để bot tự động xóa các tin nhắn đến từ user q682783 import os
 
 import re
 
